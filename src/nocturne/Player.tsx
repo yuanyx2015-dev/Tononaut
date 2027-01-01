@@ -256,30 +256,34 @@ export function Player({
       audio.close();
     };
   }, [bookmark, piece, duration]);
+  const [direction, steer] = useState(0);
   function seek(t: number) {
     player.current?.seek(t);
+    steer(0);
     reset((v) => v + 1);
     setTime(bookmark.current);
   }
   function skip(delta: number) {
-    player.current?.skip(delta);
+    player.current?.fly(delta);
+    steer(player.current?.direction ?? 0);
     reset((v) => v + 1);
     setTime(bookmark.current);
   }
   useEffect(() => {
-    if (!playing) return;
+    if (!playing && !direction) return;
     let id = 0,
       last = -100;
     function tick(now: number) {
       if (now - last >= 30) {
         last = now;
         setTime(player.current!.tick());
+        steer(player.current!.direction);
       }
       id = requestAnimationFrame(tick);
     }
     id = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(id);
-  }, [playing]);
+  }, [playing, direction]);
   const voices = useMemo(
     () =>
       lines.map(
@@ -434,6 +438,11 @@ export function Player({
           scoreTime={time}
           seekId={seekId}
           energy={energy}
+          flight={{
+            playing,
+            direction,
+            rate: end - find(end, (i) => voices[i].onset < time - 0.55),
+          }}
         />
       </View>
       <View

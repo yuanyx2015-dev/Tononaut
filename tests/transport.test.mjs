@@ -113,3 +113,27 @@ test('paused fabric drifts gently, then returns to the recorded phase', () => {
   for (let i = 1; i <= 300; i++) drift(10 + i / 60, true);
   assert.ok(Math.abs(drift(15, true)) < 0.0001);
 });
+test('silent flights interpolate, accumulate taps and restore playback only on landing', async () => {
+  const { player, media } = setup({ current: 12 });
+  player.toggle();
+  await Promise.resolve();
+  player.fly(5, 0);
+  assert.equal(player.tick(410), 14.5);
+  assert.ok(media.paused);
+  assert.equal(media.time, 12);
+  player.fly(5, 410);
+  assert.equal(player.tick(1600), 22);
+  assert.equal(media.time, 22);
+  assert.ok(!media.paused);
+  player.toggle();
+  player.fly(-5, 1700);
+  assert.equal(player.direction, -1);
+  assert.equal(player.tick(2600), 17);
+  assert.ok(media.paused);
+  player.fly(-5, 2700);
+  player.seek(1);
+  assert.equal(player.direction, 0);
+  assert.equal(player.tick(3800), 1);
+  player.fly(-5, 3900);
+  assert.equal(player.tick(4900), 0);
+});

@@ -1,3 +1,4 @@
+import { Ship, type Flight } from './Ship';
 import React, { useEffect, useMemo, useState, useRef } from 'react';
 import { View, StyleSheet, Animated } from 'react-native';
 import Svg, { G, Path } from 'react-native-svg';
@@ -37,6 +38,7 @@ export function Fabric({
   phaseAt,
   seekId = 0,
   energy = 1,
+  flight,
 }: {
   notes: Played[];
   db: Dictionary;
@@ -46,6 +48,7 @@ export function Fabric({
   phaseAt?: (t: number) => number;
   seekId?: number;
   energy?: number;
+  flight?: Flight;
   done: (ids: number[]) => void;
 }) {
   const [{ width, height }, resize] = useState({ width: 0, height: 0 });
@@ -172,6 +175,17 @@ export function Fabric({
                 ))}
               </Svg>
             </View>
+          )}
+          {flight && phaseAt && (
+            <Ship
+              {...flight}
+              width={width}
+              height={height}
+              color={base}
+              energy={energy}
+              phase={phaseAt}
+              time={scoreTime}
+            />
           )}
         </>
       )}
