@@ -27,20 +27,15 @@ export function strandPhase(z: number) {
   return 3.02 * Math.sin(5 * z) ** 3;
 }
 
-// Two narrow return currents. Feather the boundaries using each dab's
-// persistent seed rather than redrawing random directions on every frame.
-export function currentBand(depth: number, seed: number) {
-  const z = depth + 0.065 * (seed - 0.5);
-  return Math.abs(z + 0.31) < 0.091 ? 1 : Math.abs(z - 0.39) < 0.105 ? 2 : 0;
-}
-
-export function currentTime(time: number, band: number) {
-  if (!band) return time;
-  const rate = band === 1 ? 0.54 : 0.71;
-  const phase = band === 1 ? 1.3 : 4.7;
+// Phase varies through the cloth, never reversing its horizontal travel.
+export function softFold(
+  angle: number,
+  offset: number,
+  z: number,
+  breath: number,
+) {
   return (
-    -rate * time +
-    0.18 * Math.sin(time * 0.83 + phase) +
-    0.09 * Math.sin(time * 1.41 + phase * 3)
+    0.28 * Math.sin(angle) +
+    0.72 * Math.sin(angle + 0.87 * offset + breath * Math.sin(z * 8))
   );
 }

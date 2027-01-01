@@ -53,20 +53,22 @@ test('loud folds rise, fall and rest simultaneously throughout a cycle', () => {
   }
 });
 
-import { currentBand, currentTime } from '../src/utils/folds.ts';
-test('minority folds travel against the main current at varying speeds even at low dynamics', () => {
-  const bands = Array.from({ length: 512 }, (_, i) =>
-    currentBand((2 * (i + 0.5)) / 512 - 1, (i * 0.618) % 1),
-  );
-  const reverse = bands.filter(Boolean).length;
-  assert.ok(reverse > 85 && reverse < 120);
-  for (let i = -100; i < 100; i++) {
-    const t = i / 10;
-    assert.equal(currentTime(t, 0), t);
-    for (const b of [1, 2]) {
-      const delta = currentTime(t + 0.01, b) - currentTime(t, b);
-      assert.ok(delta < 0 && delta > -0.011);
-    }
+import { softFold } from '../src/utils/folds.ts';
+import { coverage } from '../src/utils/motion.ts';
+test('soft strands rise and fall simultaneously across the same column', () => {
+  for (let a = 0; a < 6.3; a += 0.1) {
+    const slopes = Array.from({ length: 101 }, (_, i) => {
+      const z = i / 100 - 0.5;
+      const height = (t) => softFold(t, strandPhase(z), z, 0.12);
+      return height(a + 0.01) - height(a);
+    });
+    assert.ok(Math.min(...slopes) < 0 && Math.max(...slopes) > 0);
   }
-  assert.notEqual(currentTime(1, 1), currentTime(1, 2));
+});
+test('the opening reveals existing dots smoothly from right to left', () => {
+  for (const z of [-1, 0, 1]) {
+    assert.equal(coverage(1, z, 1), 0);
+    assert.ok(coverage(0.8, z, 0.5) > coverage(0.2, z, 0.5));
+    assert.equal(coverage(0, z, 0.001), 1);
+  }
 });

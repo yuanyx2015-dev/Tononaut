@@ -3,12 +3,7 @@ import React, { useEffect, useMemo, useState, useRef } from 'react';
 import { View, StyleSheet, Animated } from 'react-native';
 import Svg, { G, Path } from 'react-native-svg';
 import { swatches, weave } from '../utils/field';
-import {
-  shapeLevel,
-  envelope,
-  studioShape,
-  attackBridge,
-} from '../utils/envelope';
+import { envelope, studioShape, attackBridge } from '../utils/envelope';
 import {
   groupTones,
   harmony,
@@ -397,7 +392,7 @@ function Sheet({
           })),
         );
         const state = motion.current;
-        const blend = 1 - Math.exp(-(now - state.at) / 85);
+        const blend = 1 - Math.exp(-(now - state.at) / (scoreClock ? 260 : 85));
         state.at = now;
         state.density += (Number(model.minor) - state.density) * blend;
         state.power += (power.current - state.power) * blend;
@@ -415,7 +410,7 @@ function Sheet({
           );
           state.ageFraction += (fraction - state.ageFraction) * blend;
         }
-        const progress = state.progress;
+        const progress = scoreClock ? 0 : state.progress;
         const hands = scoreClock ? tones.map((t) => t.hand ?? 0) : undefined;
         const transfer = pool.frame(
           scoreClock ? notes[0].clock() : now / 1000,
@@ -441,7 +436,7 @@ function Sheet({
           strength: powerLevel,
           progress,
           shape: scoreClock
-            ? shapeLevel(powerLevel, progress)
+            ? powerLevel
             : studioShape(powerLevel, progress, state.ageFraction),
           tightness: state.tightness,
           shares: shares.map((weight, i) =>

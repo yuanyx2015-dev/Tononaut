@@ -1,8 +1,7 @@
-import { travel } from './motion';
+import { travel, coverage } from './motion';
 import { strandCount, type Transfer } from './strands';
 import {
-  currentBand,
-  currentTime,
+  softFold,
   broadFold,
   fabricLimit,
   foldAmount,
@@ -55,13 +54,22 @@ export function weave(width: number, height: number, count: number) {
   const cols = Math.ceil(Math.sqrt((count * width) / span));
   const rows = Math.ceil(count / cols);
   const spacing = Math.sqrt((width * span) / count);
-  const stipples = Array.from({ length: 64 }, (_, i) => {
-    const a = i * 2.4;
-    const dx = (Math.cos(a) * spacing * 0.71).toFixed(1);
-    const dy = (Math.sin(a) * spacing * 0.71).toFixed(1);
-    const ux = (Math.cos(a + 2.11) * spacing * 0.58).toFixed(1);
-    const uy = (Math.sin(a + 2.11) * spacing * 0.58).toFixed(1);
-    return 'h.1m' + dx + ' ' + dy + 'h.1m' + ux + ' ' + uy + 'h.1';
+  // Keep the offsets stable across frames, with single dots and irregular clusters.
+  const stipples = Array.from({ length: 256 }, (_, i) => {
+    const count = 1 + (i % 5);
+    let path = 'h.1',
+      x = 0,
+      y = 0;
+    for (let j = 1; j < count; j++) {
+      const a = random() * Math.PI * 2,
+        r = spacing * (0.23 + 0.82 * random());
+      const u = Math.cos(a) * r,
+        v = Math.sin(a) * r;
+      path += 'm' + (u - x - 0.1).toFixed(1) + ' ' + (v - y).toFixed(1) + 'h.1';
+      x = u;
+      y = v;
+    }
+    return path;
   });
   const cache = new Map<number, Float32Array>();
   const grains = Array.from({ length: cols }, (_, i) => {
@@ -97,20 +105,8 @@ export function weave(width: number, height: number, count: number) {
       }),
     };
   });
-  // Partition the original budget once. Nearby strands share a velocity.
-  const streams = grains.flatMap((grain) => {
-    const bands = [[], [], []] as (typeof grain.points)[];
-    for (const point of grain.points)
-      bands[currentBand(point.z, point.choice)].push(point);
-    return bands.map((points, band) => ({
-      x: grain.x,
-      edge: grain.edge,
-      points,
-      band,
-    }));
-  });
   return ({
-    time: clock,
+    time,
     entrance = 0,
     strength,
     progress,
@@ -165,14 +161,10 @@ export function weave(width: number, height: number, count: number) {
     const scale = 1 - wide * Math.max(0, Math.min(0.33, (2.7 - aspect) * 0.21));
     // Score time decreases in forward flight. Re-evaluate the fold at
     // each moving column so the cloth can roll as the dots travel.
-    const clocks = [clock, currentTime(clock, 1), currentTime(clock, 2)];
-    for (const grain of streams) {
-      const time = clocks[grain.band];
+    for (const grain of grains) {
       const { points } = grain;
       const x = hands ? travel(grain.x, time * 0.145) : grain.x;
-      // Slide the actual grains through the right edge, including trail origins.
-      if (x + entrance > 1.08) continue;
-      const dx = (x - grain.x + entrance) * width;
+      const dx = (x - grain.x) * width;
       const edge = hands ? Math.max(0, 1 - (2 * x - 1) ** 4) : grain.edge;
       const phase =
         (0.5 + (x - 0.5) * scale) * (9 + Math.min(2, aspect) * 2.4) -
@@ -185,6 +177,9 @@ export function weave(width: number, height: number, count: number) {
         phase +
         (1 - 0.7 * wide) *
           (0.34 * Math.sin(phase * 0.63 + time * 0.37) + flutter);
+      const breath =
+        0.34 * Math.sin(phase * 0.46 + time * 0.63) +
+        0.17 * Math.sin(phase * 0.91 - time * 0.39);
       const crest =
         (amplitude * Math.tanh(drive * Math.sin(angle))) / Math.tanh(drive);
       // Phase offsets spread the turn across the cloth. Keep the grains
@@ -215,8 +210,9 @@ export function weave(width: number, height: number, count: number) {
       const opening = Math.sin(phase * 0.71 - time * 0.13);
       for (const p of points) {
         const z = p.z;
+        const ridgeHeight = amplitude * softFold(angle, p.offset, z, breath);
         const mid =
-          crest * (1 - z * z) +
+          (ridgeHeight * 0.86 + crest * 0.14) * (1 - z * z) +
           z * (0.42 + bend * (hands ? 0.6 : 1)) +
           fold * z * z;
         const silk =
@@ -225,7 +221,7 @@ export function weave(width: number, height: number, count: number) {
           ) *
             0.052 +
           Math.sin((31 + 9 * dense) * z - phase) * 0.012;
-        const texture = silk * (hands ? 0.38 : 1);
+        const texture = silk * (hands ? 0.74 : 1);
         const ordinary = (mid + texture * (1 - beads)) * (1 - 0.78 * beads);
         let displacement =
           ordinary + quiet * (0.034 * z + 0.11 * silk - ordinary) + thread;
@@ -252,6 +248,7 @@ export function weave(width: number, height: number, count: number) {
           (hands && side === 1 ? 1.13 : 1) *
           ((1 - beads) * p.fall ** (1 - 0.32 * wide) +
             beads * ((1 - quiet) * p.pearl + quiet * p.fall * gleam)) *
+          coverage(x, z, entrance) *
           p.glow *
           edge *
           light;
@@ -337,7 +334,7 @@ export function weave(width: number, height: number, count: number) {
           (p.x + dx + shear * z).toFixed(1) +
           ' ' +
           y.toFixed(1) +
-          stipples[Math.floor(p.glow * 500) % 64];
+          stipples[p.seed >>> 24];
       }
     }
     return paths;

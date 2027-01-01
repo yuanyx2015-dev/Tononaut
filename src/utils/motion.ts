@@ -65,8 +65,15 @@ export function travel(x: number, distance: number) {
   return next - Math.floor(next);
 }
 
-// Offset in viewport widths, measured from the first attack after any lead-in.
+// Reveal the moving fabric in place, feathered across slightly staggered strands.
 export function entranceOffset(seconds: number) {
-  const remaining = Math.max(0, Math.min(1, 1 - seconds / 1.25));
-  return remaining * remaining * (1.6 - 0.6 * remaining);
+  const u = Math.min(1, Math.max(0, seconds / 1.25));
+  return 1 - u * u * (3 - 2 * u);
+}
+export function coverage(x: number, depth: number, remaining: number) {
+  if (remaining === 0) return 1;
+  const front =
+    1.5 * remaining - 0.25 + 0.065 * Math.sin(7 * depth) + 0.04 * depth;
+  const u = Math.min(1, Math.max(0, 0.5 + (x - front) / 0.28));
+  return u * u * (3 - 2 * u);
 }
