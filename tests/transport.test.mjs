@@ -1,0 +1,101 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { playback } from '../src/nocturne/playback.ts';
+import { waveRate, scorePhase } from '../src/utils/motion.ts';
+function setup(mark = { current: 0 }) {
+  const media = {
+    time: 0,
+    paused: true,
+    ended: false,
+    play: async () => {
+      media.paused = false;
+    },
+    pause: () => {
+      media.paused = true;
+    },
+    seek: (t) => {
+      media.time = t;
+      media.ended = false;
+    },
+    close: () => {
+      media.paused = true;
+    },
+  };
+  const states = [];
+  const player = playback(media, 367, mark, (p, e) => states.push([p, e]));
+  return { media, player, states, mark };
+}
+test('pause and jumps keep their position across screen changes', async () => {
+  const { media, player, mark } = setup();
+  player.toggle();
+  await Promise.resolve();
+  media.time = 142.4;
+  player.toggle();
+  assert.equal(player.time, 142.4);
+  player.skip(-5);
+  assert.equal(media.time, 137.4);
+  assert.ok(media.paused);
+  player.skip(5);
+  player.toggle();
+  await Promise.resolve();
+  media.time = 144;
+  player.close();
+  assert.equal(setup(mark).media.time, 144);
+});
+test('unexpected media reset cannot rewind the score', async () => {
+  const { media, player, states } = setup({ current: 82 });
+  player.toggle();
+  await Promise.resolve();
+  media.time = 0;
+  media.paused = true;
+  player.tick();
+  assert.equal(media.time, 82);
+  assert.deepEqual(states.at(-1), [false, false]);
+  player.toggle();
+  await Promise.resolve();
+  media.time = 83;
+  assert.equal(player.tick(), 83);
+});
+test('old rejected play requests cannot stop a later play', async () => {
+  const { media, player, states } = setup();
+  let reject;
+  const play = media.play;
+  media.play = () =>
+    new Promise((_, r) => {
+      reject = r;
+    });
+  player.toggle();
+  player.toggle();
+  media.play = play;
+  player.toggle();
+  reject(Error('aborted'));
+  await Promise.resolve();
+  await Promise.resolve();
+  assert.deepEqual(states.at(-1), [true, false]);
+});
+test('skips stay in range and replay starts only from the end', async () => {
+  const { player, media } = setup();
+  player.skip(-5);
+  assert.equal(player.time, 0);
+  player.seek(366.98);
+  player.toggle();
+  await Promise.resolve();
+  assert.equal(media.time, 366.98);
+  player.skip(5);
+  assert.equal(media.time, 367);
+  assert.equal(media.paused, true);
+  player.toggle();
+  await Promise.resolve();
+  assert.equal(media.time, 0);
+});
+test('quiet motion is slower, continuous and reproducible when seeking', () => {
+  const phase = scorePhase([0, 1, 0.5], 1);
+  assert.ok(
+    waveRate(0) > 0 &&
+      waveRate(0) < waveRate(0.5) &&
+      waveRate(0.5) < waveRate(1),
+  );
+  assert.ok(phase(1) - phase(0) < phase(2) - phase(1));
+  assert.ok(phase(1.001) - phase(0.999) < 0.003);
+  assert.equal(phase(0.5), waveRate(0) / 2);
+});
