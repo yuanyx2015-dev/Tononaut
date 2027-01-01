@@ -102,19 +102,24 @@ test('quiet motion is slower, continuous and reproducible when seeking', () => {
   );
   assert.ok(phase(1) - phase(0) < phase(2) - phase(1));
   assert.ok(phase(1.001) - phase(0.999) < 0.003);
-  assert.equal(phase(0.5), waveRate(0) / 2);
+  assert.equal(phase(0.5), (waveRate(0) * 0.76) / 2);
 });
 
-test('paused folds keep traveling and preserve their phase on resume', () => {
-  const drift = pauseMotion();
-  let last = drift(0, true);
-  for (let i = 1; i <= 600; i++) {
-    const next = drift(i / 60, false);
-    assert.ok(next > last && next - last < 0.003);
-    last = next;
-  }
-  assert.equal(drift(11, true), last);
-  assert.equal(drift(12, true), last);
+test('score coasts to a complete stop, accelerates and can reverse while paused', () => {
+  const motion = pauseMotion();
+  motion(0, 0, false, false, 0.5);
+  for (let i = 1; i <= 60; i++) motion(i / 60, i / 120, true, false, 0.5);
+  const start = motion(1, 0.5, false, false, 0.5);
+  const middle = motion(1.55, 0.5, false, false, 0.5);
+  const end = motion(2.1, 0.5, false, false, 0.5);
+  assert.ok(middle > start && end > middle && middle - start > end - middle);
+  assert.equal(motion(5, 0.5, false, false, 0.5), end);
+  motion(5, 0.5, true, false, 0.5);
+  const first = motion(5.1, 0.55, true, false, 0.5);
+  assert.ok(first > end && first - end < 0.01);
+  const last = motion(5.2, 0.6, true, false, 0.5);
+  assert.ok(last - first > first - end);
+  assert.ok(motion(5.3, 0.3, false, true, 0.5) < last);
 });
 test('particles move left going forward and wrap reversibly', () => {
   assert.ok(travel(0.5, -0.1) < 0.5);

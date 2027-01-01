@@ -23,8 +23,8 @@ type Props = Flight & {
 };
 const { sin, cos } = Math;
 
-// Follow the center fold with inertia. Keep the pilot on a separate clock
-// so a seek never teleports the ship or resets its attitude.
+// Follow the center fold with inertia. Use the same clock as the particles
+// for all idle motion, including the canopy reflection.
 export function Ship(props: Props) {
   const current = useRef(props);
   current.current = props;
@@ -44,12 +44,14 @@ export function Ship(props: Props) {
       y = 0,
       roll = 0,
       force = 0,
-      warp = 0;
+      warp = 0,
+      still = 0,
+      previous = NaN,
+      drive = 0;
     function tick(now: number) {
       id = requestAnimationFrame(tick);
       if (now - last < 23) return;
-      const dt = Math.min(0.075, (now - last) / 1000),
-        t = now / 1000;
+      const dt = Math.min(0.075, (now - last) / 1000);
       last = now;
       const {
         width: w,
@@ -61,6 +63,12 @@ export function Ship(props: Props) {
         time,
         energy,
       } = current.current;
+      const clock = phase(time);
+      const t = -clock * 1.8;
+      still = !playing && !direction && previous === clock ? still + dt : 0;
+      previous = clock;
+      if (still > 0.5) return;
+      drive = playing ? Math.min(1, drive + dt / 0.85) : 0;
       const span = Math.min(h, w * 0.87);
       const ease = (tau: number) => 1 - Math.exp(-dt / tau);
       const rush = Math.max(
@@ -70,7 +78,7 @@ export function Ship(props: Props) {
       force += ((playing ? rush : 0) - force) * ease(0.24);
       warp += (direction - warp) * ease(0.13);
       const x = 0.47 + 0.085 * warp + 0.009 * sin(0.94 * t);
-      const clock = phase(time);
+
       const a = x * (9 + Math.min(2, w / h) * 2.4) - clock * 2.04;
       const fold = a + 0.34 * sin(a * 0.63 + clock * 0.37);
       const target = span * ((0.055 + 0.09 * energy) * sin(fold) - 0.065);
@@ -90,7 +98,7 @@ export function Ship(props: Props) {
           y +
           Math.min(4, h * 0.02) * (sin(1.3 * t) + buffeting * 0.7),
         roll: roll + 1.4 * sin(1.07 * t) + buffeting * 1.8,
-        thrust: direction ? 1.5 : playing ? 0.5 + force * 0.46 : 0,
+        thrust: direction ? 1.5 : drive * (0.45 + force * 0.45),
         warp,
         t,
       });
@@ -100,7 +108,7 @@ export function Ship(props: Props) {
   }, []);
   const { width, height, direction } = props;
   const { color, x, y, roll, thrust, warp, t } = pose;
-  const size = Math.min(154, width * 0.27, height * 0.65);
+  const size = Math.min(175, width * 0.32, height * 0.65);
   const uid = 'ship' + useId().replace(/[^a-zA-Z0-9]/g, '');
   const fill = (key: string) => 'url(#' + uid + key + ')';
   const glint = hex({ ...color, l: 0.78, c: Math.min(0.16, color.c) });
@@ -121,39 +129,17 @@ export function Ship(props: Props) {
     >
       <Svg width="100%" height="100%" viewBox="-240 -80 480 160">
         <Defs>
-          <LinearGradient id={uid + 'metal'} x1="0%" y1="0%" x2="10%" y2="100%">
-            {[
-              '#8997b4',
-              '#fbffff',
-              glint,
-              '#495470',
-              '#101627',
-              deep,
-              glint,
-              '#fff8dd',
-            ].map((c, i) => (
-              <Stop
-                key={i}
-                offset={
-                  [
-                    0,
-                    0.18,
-                    0.34 + shift,
-                    0.48 + shift,
-                    0.54 + shift,
-                    0.76,
-                    0.91,
-                    1,
-                  ][i]
-                }
-                stopColor={c}
-              />
-            ))}
+          <LinearGradient id={uid + 'metal'} x1="0%" y1="0%" x2="0%" y2="100%">
+            <Stop offset="0" stopColor="#515f73" />
+            <Stop offset={0.24 + shift} stopColor="#293246" />
+            <Stop offset=".5" stopColor="#151b2b" />
+            <Stop offset=".76" stopColor="#070b15" />
+            <Stop offset="1" stopColor={deep} />
           </LinearGradient>
-          <LinearGradient id={uid + 'glass'} x1="0%" y1="0%" x2="85%" y2="100%">
-            <Stop offset="0" stopColor="#bffaff" />
-            <Stop offset=".34" stopColor="#345874" />
-            <Stop offset=".75" stopColor="#12162e" />
+          <LinearGradient id={uid + 'glass'} x1="10%" y1="0%" x2="90%" y2="85%">
+            <Stop offset="0" stopColor="#273752" />
+            <Stop offset=".46" stopColor="#96b8cb" />
+            <Stop offset=".75" stopColor={glint} />
             <Stop offset="1" stopColor={deep} />
           </LinearGradient>
           <LinearGradient id={uid + 'fire'} x1="0%" y1="0%" x2="100%" y2="0%">
@@ -165,7 +151,7 @@ export function Ship(props: Props) {
         {direction !== 0 && (
           <G opacity={Math.abs(warp) * 0.55}>
             {Array.from({ length: 19 }, (_, i) => {
-              const xx = direction * (210 - ((t * 680 + i * 133) % 420)),
+              const xx = 210 - ((((t * 180 + i * 133) % 420) + 420) % 420),
                 yy = (i % 2 ? -1 : 1) * (27 + i * 2.6);
               return (
                 <Path
@@ -181,10 +167,10 @@ export function Ship(props: Props) {
         {jet > 0 &&
           (direction < 0
             ? [
-                [-47, 4],
-                [-46, -13],
+                [-53, 3],
+                [-53, -6],
               ]
-            : [[60, 0]]
+            : [[66, 0]]
           ).map(([u, v], i) => (
             <G
               key={i}
@@ -216,101 +202,69 @@ export function Ship(props: Props) {
             </G>
           ))}
         <G strokeLinejoin="round">
-          <Path
-            d="M-47 -3L-68 -34Q-57 -36 -25 -14L-7 -5Z"
-            fill={fill('metal')}
-            stroke="#bcd1e9"
-          />
-          <Path
-            d="M-65 -9H-39V9H-65Z"
-            fill={fill('metal')}
-            stroke="#171b31"
-            strokeWidth="2"
-          />
+          <Path d="M-69 -5L-54 -7V7L-69 5Z" fill="#101729" stroke="#62728c" />
           <Ellipse
-            cx="-65"
-            rx="2.8"
-            ry="8"
-            fill={jet && direction >= 0 ? '#ccffff' : '#293245'}
+            cx="-69"
+            rx="1.3"
+            ry="4.7"
+            fill={jet && direction >= 0 ? '#bcfaff' : '#39455b'}
           />
           <Path
-            d="M-38 -6C-21 -49 19 -49 46 -5Z"
+            d="M-64 -7C-39 -8 -26 -15 -3 -15C23 -15 57 -5 81 2C54 8 28 13 -9 13Q-40 13 -64 7Z"
+            fill={fill('metal')}
+            stroke="#657289"
+            strokeWidth=".9"
+          />
+          <Path
+            d="M-31 -10Q-4 -35 37 -6Q4 -12 -31 -10Z"
             fill={fill('glass')}
-            stroke="#9ebdd4"
-            strokeWidth="1.7"
+            stroke="#93a4b6"
+            strokeWidth=".85"
           />
           <Path
-            d="M-25 -4L-21 -24Q-12 -27 -10 -14L-6 -6"
-            fill="#11162a"
-            stroke="#687e95"
-            strokeWidth="3"
+            d="M-16 -10L-19 -16L-14 -16L-10 -12L-6 -14Q-2 -15 2 -12L8 -11L13 -14L15 -11L10 -9Z"
+            fill="#0b1120"
           />
-          <Path d="M-10 -3Q-10 -21 7 -17L19 -6Z" fill="#edece3" />
-          <Circle
-            cx="1"
-            cy="-22"
-            r="13"
-            fill="#fff6df"
-            stroke="#222945"
-            strokeWidth="1.6"
-          />
-          <Ellipse
-            cx="5"
-            cy="-22"
-            rx="9.6"
-            ry="8.1"
-            fill="#111b31"
-            stroke="#ffb54c"
-            strokeWidth="2"
-          />
+          <Circle cx="-3" cy="-16" r="5.1" fill="#090f1b" />
           <Path
-            d="M0 -25Q4 -30 11 -25"
-            stroke="#b8eaff"
-            strokeWidth="2"
+            d="M-4 -20Q1 -21 2 -16"
+            stroke="#cee1ee"
+            strokeWidth=".68"
             fill="none"
           />
-          <Circle cx="-10" cy="-21" r="3.7" fill="#859ab4" stroke="white" />
           <Path
-            d="M-4 -12L6 -10L17 -13"
+            d="M-25 -14Q-4 -29 24 -14"
+            stroke="#e7f5ff"
+            opacity=".68"
+            strokeWidth="1"
             fill="none"
-            stroke="#fbfbf4"
-            strokeWidth="5"
+          />
+          <Path
+            d="M-63 -6C-25 -9 -16 -17 44 -5Q8 -9 -9 -7Z"
+            fill={glint}
+            opacity=".32"
+          />
+          <Path
+            d="M-63 -6Q-12 -17 45 -5"
+            stroke="#dceaff"
+            strokeWidth=".74"
+            opacity=".74"
+            fill="none"
+          />
+          <Path d="M-59 3Q-17 12 75 2Q10 16 -31 10Z" fill="#060913" />
+          <Path d="M-48 9Q-1 18 78 2Q15 12 -48 9" fill={glint} opacity=".84" />
+          <Path d="M-54 -2Q-4 1 38 0Q-16 5 -54 -2" fill={deep} opacity=".52" />
+          <Path d="M-47 -1L-10 1L-40 1Z" fill={glint} opacity=".72" />
+          <Path
+            d="M-60 -5L-60 5M-56 -6L-56 6"
+            stroke="#080d19"
+            strokeWidth="1.4"
+          />
+          <Path
+            d="M-53 -4h6M52 -3l4 1M52 6l4 -.6"
+            stroke={direction < 0 ? '#bcfaff' : '#ffce8c'}
+            strokeWidth="1.25"
             strokeLinecap="round"
-          />
-          <Path
-            d="M-26 -22Q-14 -38 7 -37"
-            stroke="white"
-            strokeWidth="2"
-            fill="none"
-          />
-          <Path
-            d="M-59 -12C-21 -6 10 -17 45 -8Q66 -4 76 3Q49 22 -5 20Q-39 19 -59 11Z"
-            fill={fill('metal')}
-            stroke="#c6dcee"
-            strokeWidth="1.2"
-          />
-          <Path
-            d="M-53 -9Q-20 -2 25 -10Q-17 3 -53 -9"
-            fill="#fff"
-            opacity=".9"
-          />
-          <Path d="M-43 5Q18 14 72 3Q23 19 -43 5" fill={glint} />
-          <Path
-            d="M-15 8Q4 3 30 7Q0 12 -45 35L-60 34Z"
-            fill={fill('metal')}
-            stroke="#d0d9e5"
-          />
-          <Path d="M-54 32L-15 12L-47 32Z" fill="#182136" />
-          <Path
-            d="M-52 32h8M48 -5l6 2"
-            stroke="#ffeabb"
-            strokeWidth="2.8"
-            strokeLinecap="round"
-          />
-          <Path
-            d="M44 -5l6 2M42 14l6 -1"
-            stroke={direction < 0 ? 'white' : '#273449'}
-            strokeWidth="3"
           />
         </G>
       </Svg>

@@ -13,7 +13,7 @@ import {
 import Svg, { Path } from 'react-native-svg';
 import { melodicLines } from '../utils/ornaments';
 import { playback } from './playback';
-import { scorePhase, pauseMotion } from '../utils/motion';
+import { scorePhase, pauseMotion, waveRate } from '../utils/motion';
 import { transport } from './transport';
 import { Text, serif } from '../components/Type';
 import { Slider, s, ink } from '../components/ui';
@@ -234,15 +234,20 @@ export function Player({
   const [seekId, reset] = useState(0);
   const [direction, steer] = useState(0);
   const drift = useMemo(() => pauseMotion(), [piece]);
-  const phaseAt = useMemo(
-    () => (t: number) =>
-      -(
-        recordedPhase(t) +
-        drift(performance.now() / 1000, playing || direction !== 0)
-      ),
-    [recordedPhase, drift, playing, direction],
-  );
   const player = useRef<ReturnType<typeof playback> | null>(null);
+  const phaseAt = useMemo(
+    () => (fallback: number) => {
+      const t = player.current?.time ?? fallback;
+      return -drift(
+        performance.now() / 1000,
+        recordedPhase(t),
+        playing,
+        direction !== 0,
+        0.76 * waveRate(loudness[Math.floor(t * 40)] ?? 0),
+      );
+    },
+    [recordedPhase, drift, playing, direction, loudness],
+  );
   useEffect(() => {
     const audio = playback(
       transport(piece),

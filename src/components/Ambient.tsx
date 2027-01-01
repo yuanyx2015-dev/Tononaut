@@ -24,9 +24,10 @@ function createAir(w: number, h: number) {
     };
   });
   return (t: number, clock?: number) => {
+    if (clock !== undefined) t = clock;
     const paths = Array<string>(9).fill('');
     for (const { x, z, left, shade } of points) {
-      const u = clock === undefined ? x : travel(x, clock * 0.075);
+      const u = clock === undefined ? x : travel(x, clock * 0.054);
       const p = 7.2 * u - 0.54 * (clock ?? t);
       // The creases travel across a single sheet at slightly different angles.
       const crease = p + 0.42 * Math.sin(p * 0.64 + z * 2.1 + t * 0.12);

@@ -3,8 +3,12 @@ export const waveRate = (level: number) =>
   0.28 + 0.72 * Math.max(0, Math.min(1, level));
 export function scorePhase(levels: number[], hz: number) {
   const phase = new Float64Array(levels.length + 1);
-  for (let i = 0; i < levels.length; i++)
-    phase[i + 1] = phase[i] + waveRate(levels[i]) / hz;
+  // Filter transient peaks without delaying the notes themselves.
+  let level = levels[0] ?? 0;
+  for (let i = 0; i < levels.length; i++) {
+    level += (levels[i] - level) * (1 - Math.exp(-1 / (hz * 0.16)));
+    phase[i + 1] = phase[i] + (waveRate(level) * 0.76) / hz;
+  }
   return (seconds: number) => {
     const frame = Math.max(0, seconds * hz),
       i = Math.floor(frame);
@@ -13,15 +17,45 @@ export function scorePhase(levels: number[], hz: number) {
   };
 }
 
-// Keep accumulated travel on resume so the cloth never snaps or rewinds.
+// A shared visual clock. Coasting never advances the audio or sheet music.
+// Preserve the phase offset on resume, including across repeated toggles.
 export function pauseMotion() {
-  let previous: number | undefined,
-    offset = 0;
-  return (now: number, moving: boolean) => {
-    if (previous !== undefined && !moving)
-      offset += 0.16 * Math.min(0.1, Math.max(0, now - previous));
-    previous = now;
-    return offset;
+  let last: number | undefined,
+    lastPhase = 0,
+    position = 0,
+    ramp = 0,
+    speed = 0;
+  return (
+    now: number,
+    recorded: number,
+    playing: boolean,
+    skipping: boolean,
+    rate: number,
+  ) => {
+    if (last === undefined) position = lastPhase = recorded;
+    const dt = Math.max(0, now - (last ?? now));
+    const delta = recorded - lastPhase;
+    last = now;
+    lastPhase = recorded;
+    if (skipping || Math.abs(delta) > 0.35) {
+      position += delta;
+      ramp = playing ? 1 : 0;
+      speed = playing ? rate : 0;
+    } else if (playing) {
+      ramp = Math.min(1, ramp + dt / 0.85);
+      const gain = ramp * ramp * (3 - 2 * ramp);
+      position += delta * gain;
+      speed = rate * gain;
+    } else if (ramp > 0) {
+      const before = ramp;
+      ramp = Math.max(0, ramp - dt / 1.1);
+      const gain = ramp * ramp * (3 - 2 * ramp);
+      const previous = before * before * (3 - 2 * before);
+      const next = (speed * gain) / previous;
+      position += (speed + next) * 0.5 * (before - ramp) * 1.1;
+      speed = next;
+    }
+    return position;
   };
 }
 

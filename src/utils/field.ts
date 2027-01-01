@@ -146,7 +146,7 @@ export function weave(width: number, height: number, count: number) {
     // each moving column so the cloth can roll as the dots travel.
     for (const grain of grains) {
       const { points } = grain;
-      const x = hands ? travel(grain.x, time * 0.205) : grain.x;
+      const x = hands ? travel(grain.x, time * 0.145) : grain.x;
       const dx = (x - grain.x) * width;
       const edge = hands ? Math.max(0, 1 - (2 * x - 1) ** 4) : grain.edge;
       const phase =
