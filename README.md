@@ -1,4 +1,4 @@
-# Aftertone
+# Tononaut
 
 [Music credits and licences](CREDITS.md)
 
@@ -18,7 +18,7 @@ The public-domain first edition is laid out as a single system with Verovio 6.5.
 
 ## Debussy · Première Arabesque
 
-Patrizia Prati’s live piano performance in Madrid on 17 May 2016 and its synchronized audiovisual adaptation are licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Aftertone converted the supplied Ogg to MP3 and aligned the score and animation to her playing across all 107 bars of the [Mutopia transcription](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1777). The cursor interpolates within each measure. Printed system breaks retain their clefs and key signatures. See [credits](CREDITS.md) for the edition, MIDI and recording sources.
+Patrizia Prati’s live piano performance in Madrid on 17 May 2016 and its synchronized audiovisual adaptation are licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Tononaut converted the supplied Ogg to MP3 and aligned the score and animation to her playing across all 107 bars of the [Mutopia transcription](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1777). The cursor interpolates within each measure. Printed system breaks retain their clefs and key signatures. See [credits](CREDITS.md) for the edition, MIDI and recording sources.
 
 ## Archived study · Invention No. 1 in C major, BWV 772
 

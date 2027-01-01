@@ -1,7 +1,10 @@
 {
   "expo": {
-    "name": "Aftertone",
-    "slug": "aftertone",
+    "name": "Tononaut",
+    "slug": "tononaut",
+    "ios": {
+      "bundleIdentifier": "com.ziyouyuan.tononaut"
+    },
     "version": "1.0.0",
     "userInterfaceStyle": "dark",
     "backgroundColor": "#101014",

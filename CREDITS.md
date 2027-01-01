@@ -1,4 +1,4 @@
-# Aftertone · Music credits
+# Tononaut · Music credits
 
 Rights statements apply to the individual materials listed below. Source licences do not cover the whole app.
 
@@ -15,7 +15,7 @@ Frédéric Chopin · Nocturne in C minor, Op. 48, No. 1. Public domain. Breitkop
 First Editions of Fryderyk Chopin's Music
 © 2017–2021 The Fryderyk Chopin Institute
 
-Encoded by Tomasz Sierawski. Revisions by Emilia Ziętek and Jędrzej Mróz. Aftertone re-engraved the transcription in Verovio 6.5 as a scrolling system, omitted the tempo and time signature, added measure labels and aligned the score to the recording.
+Encoded by Tomasz Sierawski. Revisions by Emilia Ziętek and Jędrzej Mróz. Tononaut re-engraved the transcription in Verovio 6.5 as a scrolling system, omitted the tempo and time signature, added measure labels and aligned the score to the recording.
 
 - [The Fryderyk Chopin Institute · nifc.pl](https://nifc.pl)
 - [Project · chopinscores.org](https://chopinscores.org)
@@ -25,7 +25,7 @@ Encoded by Tomasz Sierawski. Revisions by Emilia Ziętek and Jędrzej Mróz. Aft
 
 ### Piano recording
 
-Luke Faulkner · Musopen, recording 9285. Wikimedia Commons lists this performance under CC0. Aftertone trimmed the silence, converted the audio to MP3 and synchronized the score and animation to the performance.
+Luke Faulkner · Musopen, recording 9285. Wikimedia Commons lists this performance under CC0. Tononaut trimmed the silence, converted the audio to MP3 and synchronized the score and animation to the performance.
 
 - [Recording source · Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Chopin_Nocturne_in_C_minor_Op._48_no._1_Luke_Faulkner.ogg)
 - [CC0 1.0 · Public domain dedication](https://creativecommons.org/publicdomain/zero/1.0/)
@@ -40,7 +40,7 @@ Claude Debussy (1862–1918) · Première Arabesque in E major, Deux Arabesques,
 
 ### Sheet music · Digital transcription
 
-Keith OHara · The Mutopia Project, Mutopia-2011/10/25-1777. Typeset in GNU LilyPond 2.12.3 and dedicated to the public domain by the typesetter. Aftertone cropped the five A4 pages into a continuous strip, added measure numbers and estimated cursor positions within each bar.
+Keith OHara · The Mutopia Project, Mutopia-2011/10/25-1777. Typeset in GNU LilyPond 2.12.3 and dedicated to the public domain by the typesetter. Tononaut cropped the five A4 pages into a continuous strip, added measure numbers and estimated cursor positions within each bar.
 
 - [A4 score](https://www.mutopiaproject.org/ftp/DebussyC/L66/debussy_Arabesque_1/debussy_Arabesque_1-a4.pdf)
 - [LilyPond source](https://www.mutopiaproject.org/ftp/DebussyC/L66/debussy_Arabesque_1/debussy_Arabesque_1.ly)
@@ -48,7 +48,7 @@ Keith OHara · The Mutopia Project, Mutopia-2011/10/25-1777. Typeset in GNU Lily
 
 ### Live piano · Patrizia Prati
 
-Claude Debussy · Première Arabesque. Patrizia Prati, piano. Recorded live at the Museo del Romanticismo, Madrid, 17 May 2016. Provided by Patrizia Prati through Wikimedia España. Recording licensed under Creative Commons Attribution-ShareAlike 4.0 International. Aftertone converted the supplied Ogg to MP3 and synchronized the scrolling score and moving colour field to the performance. The synchronized audiovisual adaptation is also licensed under CC BY-SA 4.0. No endorsement is implied.
+Claude Debussy · Première Arabesque. Patrizia Prati, piano. Recorded live at the Museo del Romanticismo, Madrid, 17 May 2016. Provided by Patrizia Prati through Wikimedia España. Recording licensed under Creative Commons Attribution-ShareAlike 4.0 International. Tononaut converted the supplied Ogg to MP3 and synchronized the scrolling score and moving colour field to the performance. The synchronized audiovisual adaptation is also licensed under CC BY-SA 4.0. No endorsement is implied.
 
 - [Original recording and permissions · Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Claude_Debussy_-_Premi%C3%A8re_Arabesque_-_Patrizia_Prati.ogg)
 - [CC BY-SA 4.0 · Recording and synchronized adaptation](https://creativecommons.org/licenses/by-sa/4.0/)
@@ -65,13 +65,13 @@ Johann Sebastian Bach · Invention No. 1 in C major, BWV 772. Public domain.
 
 ### Sheet music · Historical edition
 
-Carl Ferdinand Becker, ed. Bach-Gesellschaft III, Breitkopf & Härtel, Leipzig, 1853, printed page 1. Public-domain edition. Aftertone transcribed the scan, re-engraved the score in Verovio 6.5 and added timing and measure labels.
+Carl Ferdinand Becker, ed. Bach-Gesellschaft III, Breitkopf & Härtel, Leipzig, 1853, printed page 1. Public-domain edition. Tononaut transcribed the scan, re-engraved the score in Verovio 6.5 and added timing and measure labels.
 
 - [Scan · University of Łódź](https://bcul.lib.uni.lodz.pl/dlibra/publication/1031/edition/797)
 
 ### Sampled piano · Archived study
 
-Aftertone programmed the performance using Kawai grand piano samples from the Versilian Community Sample Library by Versilian Studios LLC. CC0 applies to the source samples. Aftertone selected timing, dynamics and ornaments, mixed the samples and encoded an MP3.
+Tononaut programmed the performance using Kawai grand piano samples from the Versilian Community Sample Library by Versilian Studios LLC. CC0 applies to the source samples. Tononaut selected timing, dynamics and ornaments, mixed the samples and encoded an MP3.
 
 - [Source samples · VCSL](https://github.com/sgossner/VCSL)
 - [CC0 1.0 · Public domain dedication](https://creativecommons.org/publicdomain/zero/1.0/)

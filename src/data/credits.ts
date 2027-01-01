@@ -19,7 +19,7 @@ export const credits = {
     {
       heading: 'Sheet music · Digital transcription',
       detail:
-        "First Editions of Fryderyk Chopin's Music\n© 2017–2021 The Fryderyk Chopin Institute\n\nEncoded by Tomasz Sierawski. Revisions by Emilia Ziętek and Jędrzej Mróz. Aftertone re-engraved the transcription in Verovio 6.5 as a scrolling system, omitted the tempo and time signature, added measure labels and aligned the score to the recording.",
+        "First Editions of Fryderyk Chopin's Music\n© 2017–2021 The Fryderyk Chopin Institute\n\nEncoded by Tomasz Sierawski. Revisions by Emilia Ziętek and Jędrzej Mróz. Tononaut re-engraved the transcription in Verovio 6.5 as a scrolling system, omitted the tempo and time signature, added measure labels and aligned the score to the recording.",
       links: [
         ['The Fryderyk Chopin Institute · nifc.pl', 'https://nifc.pl'],
         ['Project · chopinscores.org', 'https://chopinscores.org'],
@@ -40,7 +40,7 @@ export const credits = {
     {
       heading: 'Piano recording',
       detail:
-        'Luke Faulkner · Musopen, recording 9285. Wikimedia Commons lists this performance under CC0. Aftertone trimmed the silence, converted the audio to MP3 and synchronized the score and animation to the performance.',
+        'Luke Faulkner · Musopen, recording 9285. Wikimedia Commons lists this performance under CC0. Tononaut trimmed the silence, converted the audio to MP3 and synchronized the score and animation to the performance.',
       links: [
         [
           'Recording source · Wikimedia Commons',
@@ -65,7 +65,7 @@ export const credits = {
     {
       heading: 'Sheet music · Digital transcription',
       detail:
-        'Keith OHara · The Mutopia Project, Mutopia-2011/10/25-1777. Typeset in GNU LilyPond 2.12.3 and dedicated to the public domain by the typesetter. Aftertone cropped the five A4 pages into a continuous strip, added measure numbers and estimated cursor positions within each bar.',
+        'Keith OHara · The Mutopia Project, Mutopia-2011/10/25-1777. Typeset in GNU LilyPond 2.12.3 and dedicated to the public domain by the typesetter. Tononaut cropped the five A4 pages into a continuous strip, added measure numbers and estimated cursor positions within each bar.',
       links: [
         [
           'A4 score',
@@ -84,7 +84,7 @@ export const credits = {
     {
       heading: 'Live piano · Patrizia Prati',
       detail:
-        'Claude Debussy · Première Arabesque. Patrizia Prati, piano. Recorded live at the Museo del Romanticismo, Madrid, 17 May 2016. Provided by Patrizia Prati through Wikimedia España. Recording licensed under Creative Commons Attribution-ShareAlike 4.0 International. Aftertone converted the supplied Ogg to MP3 and synchronized the scrolling score and moving colour field to the performance. The synchronized audiovisual adaptation is also licensed under CC BY-SA 4.0. No endorsement is implied.',
+        'Claude Debussy · Première Arabesque. Patrizia Prati, piano. Recorded live at the Museo del Romanticismo, Madrid, 17 May 2016. Provided by Patrizia Prati through Wikimedia España. Recording licensed under Creative Commons Attribution-ShareAlike 4.0 International. Tononaut converted the supplied Ogg to MP3 and synchronized the scrolling score and moving colour field to the performance. The synchronized audiovisual adaptation is also licensed under CC BY-SA 4.0. No endorsement is implied.',
       links: [
         [
           'Original recording and permissions · Wikimedia Commons',
@@ -115,7 +115,7 @@ export const credits = {
     {
       heading: 'Sheet music · Historical edition',
       detail:
-        'Carl Ferdinand Becker, ed. Bach-Gesellschaft III, Breitkopf & Härtel, Leipzig, 1853, printed page 1. Public-domain edition. Aftertone transcribed the scan, re-engraved the score in Verovio 6.5 and added timing and measure labels.',
+        'Carl Ferdinand Becker, ed. Bach-Gesellschaft III, Breitkopf & Härtel, Leipzig, 1853, printed page 1. Public-domain edition. Tononaut transcribed the scan, re-engraved the score in Verovio 6.5 and added timing and measure labels.',
       links: [
         [
           'Scan · University of Łódź',
@@ -126,7 +126,7 @@ export const credits = {
     {
       heading: 'Sampled piano · Archived study',
       detail:
-        'Aftertone programmed the performance using Kawai grand piano samples from the Versilian Community Sample Library by Versilian Studios LLC. CC0 applies to the source samples. Aftertone selected timing, dynamics and ornaments, mixed the samples and encoded an MP3.',
+        'Tononaut programmed the performance using Kawai grand piano samples from the Versilian Community Sample Library by Versilian Studios LLC. CC0 applies to the source samples. Tononaut selected timing, dynamics and ornaments, mixed the samples and encoded an MP3.',
       links: [
         ['Source samples · VCSL', 'https://github.com/sgossner/VCSL'],
         cc0,
