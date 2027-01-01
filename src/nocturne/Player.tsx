@@ -232,11 +232,15 @@ export function Player({
     [time, setTime] = useState(bookmark.current),
     [error, fail] = useState(false);
   const [seekId, reset] = useState(0);
-  const drift = useMemo(() => pauseMotion(), [piece, seekId]);
+  const [direction, steer] = useState(0);
+  const drift = useMemo(() => pauseMotion(), [piece]);
   const phaseAt = useMemo(
     () => (t: number) =>
-      recordedPhase(t) + drift(performance.now() / 1000, playing),
-    [recordedPhase, drift, playing],
+      -(
+        recordedPhase(t) +
+        drift(performance.now() / 1000, playing || direction !== 0)
+      ),
+    [recordedPhase, drift, playing, direction],
   );
   const player = useRef<ReturnType<typeof playback> | null>(null);
   useEffect(() => {
@@ -256,7 +260,6 @@ export function Player({
       audio.close();
     };
   }, [bookmark, piece, duration]);
-  const [direction, steer] = useState(0);
   function seek(t: number) {
     player.current?.seek(t);
     steer(0);
@@ -392,18 +395,19 @@ export function Player({
                       {section.detail}
                     </Text>
                     {section.links.map(([label, url]) => (
-                      <Text
-                        key={url}
-                        accessibilityRole="link"
-                        style={{
-                          color: ink,
-                          textDecorationLine: 'underline',
-                          paddingVertical: 6,
-                          fontSize: 14,
-                        }}
-                        onPress={() => Linking.openURL(url)}
-                      >
-                        {label}
+                      <Text key={url} style={{ marginVertical: 6 }}>
+                        <Text
+                          accessibilityRole="link"
+                          style={{
+                            color: ink,
+                            textDecorationLine: 'underline',
+
+                            fontSize: 14,
+                          }}
+                          onPress={() => Linking.openURL(url)}
+                        >
+                          {label}
+                        </Text>
                       </Text>
                     ))}
                   </View>

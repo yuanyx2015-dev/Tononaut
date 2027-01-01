@@ -1,7 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { playback } from '../src/nocturne/playback.ts';
-import { waveRate, scorePhase, pauseMotion } from '../src/utils/motion.ts';
+import {
+  waveRate,
+  scorePhase,
+  pauseMotion,
+  travel,
+} from '../src/utils/motion.ts';
 function setup(mark = { current: 0 }) {
   const media = {
     time: 0,
@@ -100,18 +105,21 @@ test('quiet motion is slower, continuous and reproducible when seeking', () => {
   assert.equal(phase(0.5), waveRate(0) / 2);
 });
 
-test('paused fabric drifts gently, then returns to the recorded phase', () => {
+test('paused folds keep travelling and preserve their phase on resume', () => {
   const drift = pauseMotion();
-  assert.equal(drift(0, true), 0);
+  let last = drift(0, true);
   for (let i = 1; i <= 600; i++) {
-    const value = drift(i / 60, false);
-    assert.ok(Math.abs(value) <= 0.04401);
-    if (i === 60) assert.ok(value > 0.04);
+    const next = drift(i / 60, false);
+    assert.ok(next > last && next - last < 0.003);
+    last = next;
   }
-  const last = drift(10, false);
-  assert.equal(drift(10, true), last);
-  for (let i = 1; i <= 300; i++) drift(10 + i / 60, true);
-  assert.ok(Math.abs(drift(15, true)) < 0.0001);
+  assert.equal(drift(11, true), last);
+  assert.equal(drift(12, true), last);
+});
+test('particles move left going forward and wrap reversibly', () => {
+  assert.ok(travel(0.5, -0.1) < 0.5);
+  assert.ok(travel(0.5, 0.1) > 0.5);
+  assert.ok(Math.abs(travel(travel(0.02, -0.2), 0.2) - 0.02) < 1e-9);
 });
 test('silent flights interpolate, accumulate taps and restore playback only on landing', async () => {
   const { player, media } = setup({ current: 12 });

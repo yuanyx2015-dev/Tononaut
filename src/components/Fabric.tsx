@@ -120,6 +120,7 @@ export function Fabric({
       {width > 0 && height > 0 && (
         <>
           <Ambient
+            clock={phaseAt ? () => phaseAt(scoreTime) : undefined}
             width={width}
             height={height}
             base={base}

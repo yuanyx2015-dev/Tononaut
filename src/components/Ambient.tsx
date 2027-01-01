@@ -1,3 +1,4 @@
+import { travel } from '../utils/motion';
 import React, { useMemo, useEffect, useState } from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
@@ -5,8 +6,7 @@ import { hex } from '../utils/colorMath';
 import type { OKLCH } from '../types/synesthesia';
 import type { NoteLife } from '../utils/envelope';
 
-// One centreline spanning the viewport. Each fleck keeps its lateral
-// position and distance through the cloth as the fold passes through it.
+// The distant sheet travels more slowly than the foreground in Score.
 function createAir(w: number, h: number) {
   let seed = 431;
   const random = () =>
@@ -17,16 +17,17 @@ function createAir(w: number, h: number) {
       z = random() * 2 - 1;
     const falloff = Math.exp(-2.6 * z * z);
     return {
-      phase: 7.2 * x,
+      x,
       z,
       left: 'M' + (x * w).toFixed(1) + ' ',
       shade: Math.round(8 * falloff * (0.36 + 0.64 * random())),
     };
   });
-  return (t: number) => {
+  return (t: number, clock?: number) => {
     const paths = Array<string>(9).fill('');
-    for (const { phase, z, left, shade } of points) {
-      const p = phase - 0.54 * t;
+    for (const { x, z, left, shade } of points) {
+      const u = clock === undefined ? x : travel(x, clock * 0.075);
+      const p = 7.2 * u - 0.54 * (clock ?? t);
       // The creases travel across a single sheet at slightly different angles.
       const crease = p + 0.42 * Math.sin(p * 0.64 + z * 2.1 + t * 0.12);
       const y =
@@ -36,7 +37,10 @@ function createAir(w: number, h: number) {
         0.052 * Math.sin(crease + z * 13) +
         0.018 * Math.sin(p * 1.65 + z * 21);
       if (y >= 0 && y <= 1 && shade)
-        paths[shade] += left + (y * h).toFixed(1) + 'h.1';
+        paths[shade] +=
+          (clock === undefined ? left : 'M' + (u * w).toFixed(1) + ' ') +
+          (y * h).toFixed(1) +
+          'h.1';
     }
     // Keep a dim floor even where the two slow cycles coincide.
     const cycle =
@@ -57,15 +61,19 @@ export const Ambient = React.memo(function Ambient({
   base,
   note,
   opacity,
+  clock,
 }: {
   width: number;
   height: number;
   base: OKLCH;
   note: NoteLife | null;
   opacity: Animated.Value;
+  clock?: () => number;
 }) {
   const paint = useMemo(() => createAir(width, height), [width, height]);
   const [{ paths, fade }, draw] = useState(() => paint(0));
+  const phase = React.useRef(clock);
+  phase.current = clock;
   const origin = React.useRef(performance.now());
   const grey = useMemo(() => hex({ l: 0.41, c: 0, h: 0 }), []);
   // Limit the tint's lightness so even high-register notes stay in the background.
@@ -87,7 +95,7 @@ export const Ambient = React.memo(function Ambient({
       last = -100;
     function update(now: number) {
       if (now - last >= 55) {
-        draw(paint((now - origin.current) / 1000));
+        draw(paint((now - origin.current) / 1000, phase.current?.()));
         last = now;
       }
       id = requestAnimationFrame(update);

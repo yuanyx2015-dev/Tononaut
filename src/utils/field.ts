@@ -1,3 +1,4 @@
+import { travel } from './motion';
 import { strandCount, type Transfer } from './strands';
 import { broadFold, fabricLimit, foldAmount, strandPhase } from './folds';
 import { hex } from './colorMath';
@@ -141,7 +142,13 @@ export function weave(width: number, height: number, count: number) {
     if (progress >= 1) return paths;
     // Give taller canvases a longer diagonal, anchored at the centre.
     const scale = 1 - wide * Math.max(0, Math.min(0.33, (2.7 - aspect) * 0.21));
-    for (const { x, edge, points } of grains) {
+    // Score time decreases in forward flight. Re-evaluate the fold at
+    // each moving column so the cloth can roll as the dots travel.
+    for (const grain of grains) {
+      const { points } = grain;
+      const x = hands ? travel(grain.x, time * 0.205) : grain.x;
+      const dx = (x - grain.x) * width;
+      const edge = hands ? Math.max(0, 1 - (2 * x - 1) ** 4) : grain.edge;
       const phase =
         (0.5 + (x - 0.5) * scale) * (9 + Math.min(2, aspect) * 2.4) -
         time * 2.04;
@@ -156,7 +163,7 @@ export function weave(width: number, height: number, count: number) {
       const crest =
         (amplitude * Math.tanh(drive * Math.sin(angle))) / Math.tanh(drive);
       // Phase offsets spread the turn across the cloth. Keep the grains
-      // fixed horizontally as the loud fold passes through them.
+      // together within a column as the loud fold passes through them.
       const wideHeight = tightness * (0.17 + 0.042 * level);
 
       const thread =
@@ -245,7 +252,7 @@ export function weave(width: number, height: number, count: number) {
             p.seed < 0x10000000 &&
             capture(
               channel,
-              p.x + shear * z,
+              p.x + dx + shear * z,
               y,
               p.seed / 0x10000000,
               shade,
@@ -302,7 +309,7 @@ export function weave(width: number, height: number, count: number) {
         paths[bin] =
           (paths[bin] ?? '') +
           'M' +
-          (p.x + shear * z).toFixed(1) +
+          (p.x + dx + shear * z).toFixed(1) +
           ' ' +
           y.toFixed(1) +
           stipples[Math.floor(p.glow * 500) % 64];

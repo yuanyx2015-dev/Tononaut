@@ -13,23 +13,20 @@ export function scorePhase(levels: number[], hz: number) {
   };
 }
 
-// Only the fabric's visual phase drifts. The score, sound and note envelopes
-// all keep their paused timestamp. Ease back to the recorded phase on resume.
+// Keep accumulated travel on resume so the cloth never snaps or rewinds.
 export function pauseMotion() {
   let previous: number | undefined,
-    offset = 0,
-    age = 0;
-  return (now: number, playing: boolean) => {
-    const dt =
-      previous === undefined ? 0 : Math.min(0.1, Math.max(0, now - previous));
+    offset = 0;
+  return (now: number, moving: boolean) => {
+    if (previous !== undefined && !moving)
+      offset += 0.16 * Math.min(0.1, Math.max(0, now - previous));
     previous = now;
-    if (playing) {
-      age = 0;
-      offset *= Math.exp(-dt / 0.6);
-    } else {
-      offset += 0.044 * (Math.sin((age + dt) * 1.5) - Math.sin(age * 1.5));
-      age += dt;
-    }
     return offset;
   };
+}
+
+// Wrap at the dark perimeter, keeping each particle's seed and depth.
+export function travel(x: number, distance: number) {
+  const next = x + distance;
+  return next - Math.floor(next);
 }
