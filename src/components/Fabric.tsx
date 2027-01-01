@@ -354,6 +354,7 @@ function Sheet({
     }
     let id = 0;
 
+    let paintedPhase = NaN, paintedTime = NaN;
     const strikes = tones.map((t) =>
       notes.filter((n) => n.midi === t.midi && n.hand === t.hand),
     );
@@ -384,7 +385,13 @@ function Sheet({
         (!scoreClock && notes.length === 1 ? bridge(notes[0], light) : light) *
           (1 - contrast * 0.115 * (0.5 + 0.5 * Math.sin(elapsed * 9))),
       );
-      if (now - motion.current.at >= 38 && light > 0) {
+      // After coasting, freeze even the subpixel easing of the fabric.
+      const scoreTime = scoreClock ? notes[0].clock() : NaN;
+      const held = paintedPhase === elapsed && paintedTime === scoreTime;
+      if (held) motionState.at = now;
+      if (!held && now - motion.current.at >= 38 && light > 0) {
+        paintedPhase = elapsed;
+        paintedTime = scoreTime;
         const { shares } = harmony(
           tones.map((n, i) => ({
             midi: n.midi,
