@@ -26,3 +26,21 @@ export function fabricLimit(y: number) {
 export function strandPhase(z: number) {
   return 3.02 * Math.sin(5 * z) ** 3;
 }
+
+// Two narrow return currents. Feather the boundaries using each dab's
+// persistent seed rather than redrawing random directions on every frame.
+export function currentBand(depth: number, seed: number) {
+  const z = depth + 0.065 * (seed - 0.5);
+  return Math.abs(z + 0.31) < 0.091 ? 1 : Math.abs(z - 0.39) < 0.105 ? 2 : 0;
+}
+
+export function currentTime(time: number, band: number) {
+  if (!band) return time;
+  const rate = band === 1 ? 0.54 : 0.71;
+  const phase = band === 1 ? 1.3 : 4.7;
+  return (
+    -rate * time +
+    0.18 * Math.sin(time * 0.83 + phase) +
+    0.09 * Math.sin(time * 1.41 + phase * 3)
+  );
+}

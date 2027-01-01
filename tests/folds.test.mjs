@@ -52,3 +52,21 @@ test('loud folds rise, fall and rest simultaneously throughout a cycle', () => {
     assert.ok(changes.includes(0));
   }
 });
+
+import { currentBand, currentTime } from '../src/utils/folds.ts';
+test('minority folds travel against the main current at varying speeds even at low dynamics', () => {
+  const bands = Array.from({ length: 512 }, (_, i) =>
+    currentBand((2 * (i + 0.5)) / 512 - 1, (i * 0.618) % 1),
+  );
+  const reverse = bands.filter(Boolean).length;
+  assert.ok(reverse > 85 && reverse < 120);
+  for (let i = -100; i < 100; i++) {
+    const t = i / 10;
+    assert.equal(currentTime(t, 0), t);
+    for (const b of [1, 2]) {
+      const delta = currentTime(t + 0.01, b) - currentTime(t, b);
+      assert.ok(delta < 0 && delta > -0.011);
+    }
+  }
+  assert.notEqual(currentTime(1, 1), currentTime(1, 2));
+});

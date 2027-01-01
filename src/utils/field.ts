@@ -1,6 +1,13 @@
 import { travel } from './motion';
 import { strandCount, type Transfer } from './strands';
-import { broadFold, fabricLimit, foldAmount, strandPhase } from './folds';
+import {
+  currentBand,
+  currentTime,
+  broadFold,
+  fabricLimit,
+  foldAmount,
+  strandPhase,
+} from './folds';
 import { hex } from './colorMath';
 import type { OKLCH } from '../types/synesthesia';
 
@@ -90,8 +97,20 @@ export function weave(width: number, height: number, count: number) {
       }),
     };
   });
+  // Partition the original budget once. Nearby strands share a velocity.
+  const streams = grains.flatMap((grain) => {
+    const bands = [[], [], []] as (typeof grain.points)[];
+    for (const point of grain.points)
+      bands[currentBand(point.z, point.choice)].push(point);
+    return bands.map((points, band) => ({
+      x: grain.x,
+      edge: grain.edge,
+      points,
+      band,
+    }));
+  });
   return ({
-    time,
+    time: clock,
     entrance = 0,
     strength,
     progress,
@@ -146,7 +165,9 @@ export function weave(width: number, height: number, count: number) {
     const scale = 1 - wide * Math.max(0, Math.min(0.33, (2.7 - aspect) * 0.21));
     // Score time decreases in forward flight. Re-evaluate the fold at
     // each moving column so the cloth can roll as the dots travel.
-    for (const grain of grains) {
+    const clocks = [clock, currentTime(clock, 1), currentTime(clock, 2)];
+    for (const grain of streams) {
+      const time = clocks[grain.band];
       const { points } = grain;
       const x = hands ? travel(grain.x, time * 0.145) : grain.x;
       // Slide the actual grains through the right edge, including trail origins.
