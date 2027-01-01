@@ -1,6 +1,6 @@
 # Tononaut · Music credits
 
-Rights statements apply to the individual materials listed below. Source licences do not cover the whole app.
+Rights statements apply to the individual materials listed below. Source licenses do not cover the whole app.
 
 ## Chopin · Nocturne in C minor
 
@@ -48,11 +48,11 @@ Keith OHara · The Mutopia Project, Mutopia-2011/10/25-1777. Typeset in GNU Lily
 
 ### Live piano · Patrizia Prati
 
-Claude Debussy · Première Arabesque. Patrizia Prati, piano. Recorded live at the Museo del Romanticismo, Madrid, 17 May 2016. Provided by Patrizia Prati through Wikimedia España. Recording licensed under Creative Commons Attribution-ShareAlike 4.0 International. Tononaut converted the supplied Ogg to MP3 and synchronized the scrolling score and moving colour field to the performance. The synchronized audiovisual adaptation is also licensed under CC BY-SA 4.0. No endorsement is implied.
+Claude Debussy · Première Arabesque. Patrizia Prati, piano. Recorded live at the Museo del Romanticismo, Madrid, 17 May 2016. Provided by Patrizia Prati through Wikimedia España. Recording licensed under Creative Commons Attribution-ShareAlike 4.0 International. Tononaut converted the supplied Ogg to MP3 and synchronized the scrolling score and moving color field to the performance. The synchronized audiovisual adaptation is also licensed under CC BY-SA 4.0. No endorsement is implied.
 
 - [Original recording and permissions · Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Claude_Debussy_-_Premi%C3%A8re_Arabesque_-_Patrizia_Prati.ogg)
 - [CC BY-SA 4.0 · Recording and synchronized adaptation](https://creativecommons.org/licenses/by-sa/4.0/)
-- [Licence terms and disclaimer](https://creativecommons.org/licenses/by-sa/4.0/legalcode.en)
+- [License terms and disclaimer](https://creativecommons.org/licenses/by-sa/4.0/legalcode.en)
 - [Timing reference · Public-domain Mutopia MIDI](https://www.mutopiaproject.org/ftp/DebussyC/L66/debussy_Arabesque_1/debussy_Arabesque_1.mid)
 
 ## Bach · Invention No. 1 in C major (archived, excluded from playback)

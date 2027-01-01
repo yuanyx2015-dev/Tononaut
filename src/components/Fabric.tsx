@@ -457,7 +457,7 @@ function Sheet({
               : model.key === '0,4,9'
                 ? 'corners'
                 : model.key === '2,7,10'
-                  ? 'centre'
+                  ? 'center'
                   : undefined,
           pitches: tones.map((t) => t.midi % 12),
         });

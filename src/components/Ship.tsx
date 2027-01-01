@@ -23,7 +23,7 @@ type Props = Flight & {
 };
 const { sin, cos } = Math;
 
-// Follow the centre fold with inertia. Keep the pilot on a separate clock
+// Follow the center fold with inertia. Keep the pilot on a separate clock
 // so a seek never teleports the ship or resets its attitude.
 export function Ship(props: Props) {
   const current = useRef(props);

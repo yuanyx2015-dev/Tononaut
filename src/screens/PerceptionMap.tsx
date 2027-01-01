@@ -36,18 +36,18 @@ const observations = [
   ],
   [
     '2   Follow the movement',
-    'The motion passes rightward through a centred fabric. G moves through a smaller vertical distance than D. Very soft D forms pearls. As the attack gets stronger, rounded folds spend longer at their upper and lower limits.',
+    'The motion passes rightward through a centered fabric. G moves through a smaller vertical distance than D. Very soft D forms pearls. As the attack gets stronger, rounded folds spend longer at their upper and lower limits.',
   ],
   [
     '3   Group the voices',
     'D3 and A5 can remain two simultaneous forms, the higher one usually farther right. Closer notes can form one field. Two Ds can overlap in different shades. The spacing at which they merge is still unknown.',
   ],
   [
-    '4   Give each colour a role',
-    'In D major, red defines the field. Purple is visible and F♯ nearly disappears. Inversions can give F♯ or A more space while red still defines the chord. Track the defining colour and the most visible colour separately.',
+    '4   Give each color a role',
+    'In D major, red defines the field. Purple is visible and F♯ nearly disappears. Inversions can give F♯ or A more space while red still defines the chord. Track the defining color and the most visible color separately.',
   ],
   [
-    '5   Listen for neighbours',
+    '5   Listen for neighbors',
     'C–E–G–B feels warm with hints of brown. E–G–B–C brings E and B forward. Adjacent B and C feel sharply contrasting. That sharpness can be blinding without adding white. C natural adds clarity in D7. The orange E in Dmaj9 weakens the red.',
   ],
   [
@@ -128,7 +128,7 @@ export function PerceptionMap({
             release, then with pedal.
           </Text>
           <Text style={styles.copy}>
-            When the bass enters, do you get one field or two? Which colour
+            When the bass enters, do you get one field or two? Which color
             defines the chord, which takes up the most space, and what survives
             the change? Record any scene that replaces the waves in your own
             words.
@@ -226,12 +226,12 @@ export function PerceptionMap({
           <Text style={styles.copy}>
             Try the same notes in a different order or octave, keeping the touch
             and pedal unchanged. Test whether spacing predicts separation and
-            whether the melody or the bass changes colour prominence. Repeat on
+            whether the melody or the bass changes color prominence. Repeat on
             another day before treating a pattern as reliable. Keep exceptions
             with the passage.
           </Text>
           <Text style={s.caption}>
-            The idle grey waves and slower underlayer are visual design choices.
+            The idle gray waves and slower underlayer are visual design choices.
             No composer-specific rules have been assumed.
           </Text>
         </ScrollView>

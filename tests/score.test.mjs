@@ -25,7 +25,7 @@ test('both hands and pedal tails fit the playback clock', () => {
     assert.ok(n >= 21 && n <= 108 && d > 0 && t + d <= score.duration + 0.001);
   }
 });
-test('minor triads and individual colour dominance', () => {
+test('minor triads and individual color dominance', () => {
   const chord = (...notes) =>
     harmony(notes.map((midi) => ({ midi, brightness: 1 })));
   assert.equal(chord(60, 64, 67).root, 1);
@@ -121,12 +121,12 @@ test('a continuing note reuses departing grains inside the fabric', () => {
   assert.deepEqual(field.paths(0.85), []);
 });
 
-test('C major separates grey, creamy orange and light orange grains', () => {
+test('C major separates gray, creamy orange and light orange grains', () => {
   const base = { l: 0.93, c: 0.004, h: 80 };
-  const [light, cream, grey] = [0, 1, 2].map((i) =>
+  const [light, cream, gray] = [0, 1, 2].map((i) =>
     chordColor('0,4,7', 60, base, i),
   );
-  assert.ok(grey.c < 0.01 && grey.l < light.l);
+  assert.ok(gray.c < 0.01 && gray.l < light.l);
   assert.ok(cream.l > 0.88 && cream.c < 0.08 && cream.c > 0.03);
   assert.ok(light.c > cream.c && light.l < cream.l);
   assert.deepEqual(chordColor('0', 60, base), base);
@@ -145,11 +145,11 @@ test('C minor pairs darker orange with saturated blue', () => {
   assert.deepEqual(chordColor('0,3,7,10', 63, orange), orange);
 });
 
-test('C minor favours burnt orange with grey texture and a trace of blue', () => {
+test('C minor favors burnt orange with gray texture and a trace of blue', () => {
   const { shares, key } = harmony(
     [60, 63, 67].map((midi) => ({ midi, brightness: 1 })),
   );
   assert.ok(shares[1] > 0.55 && shares[2] < 0.07);
-  const grey = chordColor(key, 60, { l: 0.94, c: 0.004, h: 80 });
-  assert.ok(grey.l > 0.55 && grey.l < 0.7 && grey.c < 0.01);
+  const gray = chordColor(key, 60, { l: 0.94, c: 0.004, h: 80 });
+  assert.ok(gray.l > 0.55 && gray.l < 0.7 && gray.c < 0.01);
 });

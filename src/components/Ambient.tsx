@@ -75,7 +75,7 @@ export const Ambient = React.memo(function Ambient({
   const phase = React.useRef(clock);
   phase.current = clock;
   const origin = React.useRef(performance.now());
-  const grey = useMemo(() => hex({ l: 0.41, c: 0, h: 0 }), []);
+  const gray = useMemo(() => hex({ l: 0.41, c: 0, h: 0 }), []);
   // Limit the tint's lightness so even high-register notes stay in the background.
   const tint = useMemo(
     () =>
@@ -127,7 +127,7 @@ export const Ambient = React.memo(function Ambient({
       <Animated.View
         style={[StyleSheet.absoluteFill, { opacity: note ? idle : 1 }]}
       >
-        {pattern(grey, 0.39 * fade)}
+        {pattern(gray, 0.39 * fade)}
       </Animated.View>
       {note && (
         <Animated.View style={[StyleSheet.absoluteFill, { opacity }]}>

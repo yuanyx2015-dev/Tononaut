@@ -84,7 +84,7 @@ export const credits = {
     {
       heading: 'Live piano · Patrizia Prati',
       detail:
-        'Claude Debussy · Première Arabesque. Patrizia Prati, piano. Recorded live at the Museo del Romanticismo, Madrid, 17 May 2016. Provided by Patrizia Prati through Wikimedia España. Recording licensed under Creative Commons Attribution-ShareAlike 4.0 International. Tononaut converted the supplied Ogg to MP3 and synchronized the scrolling score and moving colour field to the performance. The synchronized audiovisual adaptation is also licensed under CC BY-SA 4.0. No endorsement is implied.',
+        'Claude Debussy · Première Arabesque. Patrizia Prati, piano. Recorded live at the Museo del Romanticismo, Madrid, 17 May 2016. Provided by Patrizia Prati through Wikimedia España. Recording licensed under Creative Commons Attribution-ShareAlike 4.0 International. Tononaut converted the supplied Ogg to MP3 and synchronized the scrolling score and moving color field to the performance. The synchronized audiovisual adaptation is also licensed under CC BY-SA 4.0. No endorsement is implied.',
       links: [
         [
           'Original recording and permissions · Wikimedia Commons',
@@ -95,7 +95,7 @@ export const credits = {
           'https://creativecommons.org/licenses/by-sa/4.0/',
         ],
         [
-          'Licence terms and disclaimer',
+          'License terms and disclaimer',
           'https://creativecommons.org/licenses/by-sa/4.0/legalcode.en',
         ],
         [

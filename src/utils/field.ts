@@ -22,7 +22,7 @@ export type Frame = {
   toneIds: number[];
   capture?: import('./drift').Fleck;
   pitches?: number[];
-  region?: 'upper' | 'corners' | 'centre';
+  region?: 'upper' | 'corners' | 'center';
   tightness: number;
 };
 export function swatches(base: OKLCH, maxLightness = 0.95) {
@@ -109,7 +109,7 @@ export function weave(width: number, height: number, count: number) {
     const wide = foldAmount(level);
     const light = 0.94 * (0.73 + 0.42 * strength);
     const beads = Math.max(0, 1 - level / 0.24) ** 2;
-    // Studio keeps a travelling centreline even at the zero slider position.
+    // Studio keeps a traveling centerline even at the zero slider position.
     const quiet = hands ? 0 : Math.max(0, 1 - strength / 0.18);
     const drive = 1 + Math.pow(level, 3) * 2.45;
     const amplitude = tightness * (0.038 + 0.132 * level) * (1 - beads * 0.9);
@@ -140,7 +140,7 @@ export function weave(width: number, height: number, count: number) {
     );
     const paths = Array<string>(108 * shares.length).fill('');
     if (progress >= 1) return paths;
-    // Give taller canvases a longer diagonal, anchored at the centre.
+    // Give taller canvases a longer diagonal, anchored at the center.
     const scale = 1 - wide * Math.max(0, Math.min(0.33, (2.7 - aspect) * 0.21));
     // Score time decreases in forward flight. Re-evaluate the fold at
     // each moving column so the cloth can roll as the dots travel.
@@ -268,7 +268,7 @@ export function weave(width: number, height: number, count: number) {
           const spot =
             region === 'upper'
               ? Math.max(0, Math.min(1, 0.28 - v * 3)) * (0.3 + x)
-              : region === 'centre'
+              : region === 'center'
                 ? Math.exp(-32 * v * v)
                 : Math.exp(-22 * ((x - 0.76) ** 2 + (v + 0.18) ** 2)) +
                   Math.exp(-22 * ((x - 0.24) ** 2 + (v - 0.18) ** 2));

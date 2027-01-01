@@ -21,7 +21,7 @@ export function fabricLimit(y: number) {
   return Math.sign(y) * (0.32 + 0.15 * Math.tanh(outside / 0.15));
 }
 
-// Vary the timing continuously through the cloth. Neighbouring strands
+// Vary the timing continuously through the cloth. Neighboring strands
 // stay together, while deeper folds can be half a cycle apart.
 export function strandPhase(z: number) {
   return 3.02 * Math.sin(5 * z) ** 3;

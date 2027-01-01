@@ -8,7 +8,7 @@ const pigment = (id) => ({
 });
 const a = pigment(62),
   b = pigment(69);
-test('every point keeps exactly one colour as a chord opens and closes', () => {
+test('every point keeps exactly one color as a chord opens and closes', () => {
   const pool = strandPool();
   function paint(time, tones) {
     const f = pool.frame(time, tones, tones.length);

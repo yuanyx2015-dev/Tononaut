@@ -210,7 +210,7 @@ export function Player({
   const {
     title,
     composer,
-    catalogue,
+    catalog,
     timeline: { duration, events },
     loudness,
   } = pieces[piece];
@@ -356,7 +356,7 @@ export function Player({
             {title}
           </Text>
           <Text style={{ color: gold, fontSize: narrow ? 11 : 13 }}>
-            {composer.split(' ').at(-1)} · {catalogue} ⓘ
+            {composer.split(' ').at(-1)} · {catalog} ⓘ
           </Text>
         </Pressable>
         <Modal transparent visible={info} onRequestClose={() => show(false)}>
@@ -382,7 +382,7 @@ export function Player({
             >
               <ScrollView contentContainerStyle={{ gap: 12 }}>
                 <Text style={{ fontFamily: serif, fontSize: 23, color: ink }}>
-                  Credits &amp; licences
+                  Credits &amp; licenses
                 </Text>
                 {credits[piece].map((section) => (
                   <View key={section.heading} style={{ gap: 6, marginTop: 6 }}>

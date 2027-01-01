@@ -10,7 +10,7 @@ export const pieces = {
   chopin: {
     title: 'Nocturne in C minor',
     composer: 'Frédéric Chopin',
-    catalogue: 'Op. 48, No. 1',
+    catalog: 'Op. 48, No. 1',
     groupOrnaments: false,
     timeline: chopin,
     tiles: chopinTiles,
@@ -20,7 +20,7 @@ export const pieces = {
   debussy: {
     title: 'Première Arabesque',
     composer: 'Claude Debussy',
-    catalogue: 'L. 66, No. 1',
+    catalog: 'L. 66, No. 1',
     groupOrnaments: false,
     timeline: arabesque,
     tiles: arabesqueTiles,

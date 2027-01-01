@@ -77,7 +77,7 @@ export function Studio({ db, open }: { db: Dictionary; open: () => void }) {
     sustain.current = !sustain.current;
     setHeld(sustain.current);
     if (!sustain.current) {
-      // When lifting the pedal, favour the most recently pressed key still down.
+      // When lifting the pedal, favor the most recently pressed key still down.
       const keep = Math.max(...fingers.values(), -1);
       const last = keep >= 0 ? keep : Math.max(...notes.map((n) => n.id), -1);
       soloFrom.current = serial + 1;

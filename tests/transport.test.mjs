@@ -105,7 +105,7 @@ test('quiet motion is slower, continuous and reproducible when seeking', () => {
   assert.equal(phase(0.5), waveRate(0) / 2);
 });
 
-test('paused folds keep travelling and preserve their phase on resume', () => {
+test('paused folds keep traveling and preserve their phase on resume', () => {
   const drift = pauseMotion();
   let last = drift(0, true);
   for (let i = 1; i <= 600; i++) {
