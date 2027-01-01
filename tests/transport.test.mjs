@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { playback } from '../src/nocturne/playback.ts';
-import { waveRate, scorePhase } from '../src/utils/motion.ts';
+import { waveRate, scorePhase, pauseMotion } from '../src/utils/motion.ts';
 function setup(mark = { current: 0 }) {
   const media = {
     time: 0,
@@ -98,4 +98,18 @@ test('quiet motion is slower, continuous and reproducible when seeking', () => {
   assert.ok(phase(1) - phase(0) < phase(2) - phase(1));
   assert.ok(phase(1.001) - phase(0.999) < 0.003);
   assert.equal(phase(0.5), waveRate(0) / 2);
+});
+
+test('paused fabric drifts gently, then returns to the recorded phase', () => {
+  const drift = pauseMotion();
+  assert.equal(drift(0, true), 0);
+  for (let i = 1; i <= 600; i++) {
+    const value = drift(i / 60, false);
+    assert.ok(Math.abs(value) <= 0.04401);
+    if (i === 60) assert.ok(value > 0.04);
+  }
+  const last = drift(10, false);
+  assert.equal(drift(10, true), last);
+  for (let i = 1; i <= 300; i++) drift(10 + i / 60, true);
+  assert.ok(Math.abs(drift(15, true)) < 0.0001);
 });
