@@ -445,6 +445,7 @@ export function Player({
           scoreClock={true}
           phaseAt={phaseAt}
           scoreTime={time}
+          firstAttack={events[0]?.[0] ?? 0}
           seekId={seekId}
           energy={energy}
           flight={{

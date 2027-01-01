@@ -64,3 +64,9 @@ export function travel(x: number, distance: number) {
   const next = x + distance;
   return next - Math.floor(next);
 }
+
+// Offset in viewport widths, measured from the first attack after any lead-in.
+export function entranceOffset(seconds: number) {
+  const remaining = Math.max(0, Math.min(1, 1 - seconds / 1.25));
+  return remaining * remaining * (1.6 - 0.6 * remaining);
+}

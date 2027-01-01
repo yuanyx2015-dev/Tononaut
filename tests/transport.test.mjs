@@ -150,3 +150,13 @@ test('silent flights interpolate, accumulate taps and restore playback only on l
   player.fly(-5, 3900);
   assert.equal(player.tick(4900), 0);
 });
+
+import { entranceOffset } from '../src/utils/motion.ts';
+test('the first attack enters from the right once, including after a silent lead-in', () => {
+  assert.equal(entranceOffset(-2.38), 1);
+  assert.equal(entranceOffset(0), 1);
+  assert.ok(entranceOffset(0.25) > entranceOffset(0.75));
+  assert.ok(entranceOffset(0.75) > 0);
+  assert.equal(entranceOffset(1.25), 0);
+  assert.equal(entranceOffset(60), 0);
+});

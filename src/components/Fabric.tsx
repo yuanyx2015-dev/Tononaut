@@ -20,7 +20,7 @@ import type { Played } from '../utils/voices';
 import { paletteFor } from '../data/piano';
 import type { Dictionary, OKLCH } from '../types/synesthesia';
 import { branchAt } from '../utils/ornaments';
-import { waveRate } from '../utils/motion';
+import { waveRate, entranceOffset } from '../utils/motion';
 import { strandPool } from '../utils/strands';
 import { drift } from '../utils/drift';
 import { Ambient } from './Ambient';
@@ -35,6 +35,7 @@ export function Fabric({
   done,
   scoreClock = false,
   scoreTime = 0,
+  firstAttack = 0,
   phaseAt,
   seekId = 0,
   energy = 1,
@@ -45,6 +46,7 @@ export function Fabric({
   strength: number;
   scoreClock?: boolean;
   scoreTime?: number;
+  firstAttack?: number;
   phaseAt?: (t: number) => number;
   seekId?: number;
   energy?: number;
@@ -150,6 +152,7 @@ export function Fabric({
                   trail={trail}
                   scoreClock={scoreClock}
                   phaseAt={phaseAt}
+                  firstAttack={firstAttack}
                   width={w}
                   height={height}
                   left={((i + 0.5) * width) / groups.length - w / 2}
@@ -196,6 +199,7 @@ export function Fabric({
 function Sheet({
   slot,
   budget,
+  firstAttack = 0,
   phaseAt,
   trail,
   scoreClock,
@@ -210,6 +214,7 @@ function Sheet({
   height: number;
   slot: number;
   budget: number;
+  firstAttack?: number;
   phaseAt?: (t: number) => number;
   trail?: ReturnType<typeof drift>;
   scoreClock: boolean;
@@ -430,6 +435,9 @@ function Sheet({
           })),
           transfer,
           time: elapsed,
+          entrance: scoreClock
+            ? entranceOffset(notes[0].clock() - firstAttack)
+            : 0,
           strength: powerLevel,
           progress,
           shape: scoreClock
@@ -484,6 +492,7 @@ function Sheet({
     slot,
     scoreClock,
     trail,
+    firstAttack,
     phaseAt,
   ]);
   return (

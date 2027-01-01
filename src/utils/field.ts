@@ -6,6 +6,7 @@ import type { OKLCH } from '../types/synesthesia';
 
 export type Frame = {
   time: number;
+  entrance?: number;
   strength: number;
   progress: number;
   shape: number;
@@ -91,6 +92,7 @@ export function weave(width: number, height: number, count: number) {
   });
   return ({
     time,
+    entrance = 0,
     strength,
     progress,
     shape,
@@ -147,7 +149,9 @@ export function weave(width: number, height: number, count: number) {
     for (const grain of grains) {
       const { points } = grain;
       const x = hands ? travel(grain.x, time * 0.145) : grain.x;
-      const dx = (x - grain.x) * width;
+      // Slide the actual grains through the right edge, including trail origins.
+      if (x + entrance > 1.08) continue;
+      const dx = (x - grain.x + entrance) * width;
       const edge = hands ? Math.max(0, 1 - (2 * x - 1) ** 4) : grain.edge;
       const phase =
         (0.5 + (x - 0.5) * scale) * (9 + Math.min(2, aspect) * 2.4) -
