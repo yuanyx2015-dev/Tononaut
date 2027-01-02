@@ -106,6 +106,38 @@ export function Fabric({
     tick();
     return () => cancelAnimationFrame(id);
   }, [notes, done, opacity, scoreClock]);
+  const middle = (flight && phaseAt) || residue.length ? (
+    <>
+      {residue.length > 0 && (
+        <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+          <Svg width="100%" height="100%">
+            {residue.map((bin, i) => (
+              <Path
+                key={i}
+                d={bin.d}
+                stroke={bin.color}
+                strokeWidth={1.4}
+                strokeLinecap="round"
+                strokeOpacity={bin.opacity}
+                fill="none"
+              />
+            ))}
+          </Svg>
+        </View>
+      )}
+      {flight && phaseAt && (
+        <Ship
+          {...flight}
+          width={width}
+          height={height}
+          color={base}
+          energy={energy}
+          phase={phaseAt}
+          time={scoreTime}
+        />
+      )}
+    </>
+  ) : null;
   return (
     <View
       style={StyleSheet.absoluteFill}
@@ -124,74 +156,43 @@ export function Fabric({
             note={lead ?? null}
             opacity={opacity}
           />
-          <View
-            pointerEvents="none"
-            style={[
-              StyleSheet.absoluteFill,
-              { opacity: scoreClock ? Math.min(1, energy * 3) : 1 },
-            ]}
-          >
-            {groups.map((group, i) => {
-              const w =
-                groups.length === 1 ? width : (width / groups.length) * 1.095;
-              return (
-                <Sheet
-                  key={i}
-                  slot={i}
-                  budget={Math.round(
-                    Math.min(
-                      scoreClock ? 15000 : 44000,
-                      Math.max(6500, (width * height) / 11),
-                    ) / groups.length,
-                  )}
-                  trail={trail}
-                  scoreClock={scoreClock}
-                  phaseAt={phaseAt}
-                  firstAttack={firstAttack}
-                  width={w}
-                  height={height}
-                  left={((i + 0.5) * width) / groups.length - w / 2}
-                  notes={group}
-                  db={db}
-                  strength={strength}
-                />
-              );
-            })}
-          </View>
-          {residue.length > 0 && (
-            <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-              <Svg width="100%" height="100%">
-                {residue.map((bin, i) => (
-                  <Path
-                    key={i}
-                    d={bin.d}
-                    stroke={bin.color}
-                    strokeWidth={1.4}
-                    strokeLinecap="round"
-                    strokeOpacity={bin.opacity}
-                    fill="none"
-                  />
-                ))}
-              </Svg>
-            </View>
-          )}
-          {flight && phaseAt && (
-            <Ship
-              {...flight}
-              width={width}
-              height={height}
-              color={base}
-              energy={energy}
-              phase={phaseAt}
-              time={scoreTime}
-            />
-          )}
+          {groups.map((group, i) => {
+            const w =
+              groups.length === 1 ? width : (width / groups.length) * 1.095;
+            return (
+              <Sheet
+                key={i}
+                slot={i}
+                budget={Math.round(
+                  Math.min(
+                    scoreClock ? 15000 : 44000,
+                    Math.max(6500, (width * height) / 11),
+                  ) / groups.length,
+                )}
+                trail={trail}
+                scoreClock={scoreClock}
+                phaseAt={phaseAt}
+                firstAttack={firstAttack}
+                width={w}
+                height={height}
+                left={((i + 0.5) * width) / groups.length - w / 2}
+                notes={group}
+                db={db}
+                strength={strength}
+                visibility={scoreClock ? Math.min(1, energy * 3) : 1}
+              >
+                {i === 0 && middle}
+              </Sheet>
+            );
+          })}
         </>
       )}
     </View>
   );
 }
 function Sheet({
+  children,
+  visibility,
   slot,
   budget,
   firstAttack = 0,
@@ -207,6 +208,8 @@ function Sheet({
 }: {
   width: number;
   height: number;
+  children: React.ReactNode;
+  visibility: number;
   slot: number;
   budget: number;
   firstAttack?: number;
@@ -497,39 +500,51 @@ function Sheet({
     firstAttack,
     phaseAt,
   ]);
+  const layer = (front: boolean) => (
+    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: visibility }]}>
+      <Animated.View
+        pointerEvents="none"
+        style={{
+          position: 'absolute',
+          width,
+          height,
+          left,
+          opacity,
+          mixBlendMode: 'screen',
+        }}
+      >
+        <Svg width="100%" height="100%">
+          <G>
+            {frame.paths.map((d, i) => {
+              // The largest stipples are a fixed random sixth of the fabric.
+              // Draw them once, in front, so they stay on their original paths.
+              if ((!!children && i % 3 === 2) !== front) return null;
+              const shade = Math.floor((i % 108) / 3),
+                tone = Math.floor(i / 108),
+                palette = frame.colors[tone],
+                bass = frame.hands?.[tone] === 1;
+              return d && palette ? (
+                <Path
+                  key={i}
+                  d={d}
+                  fill="none"
+                  stroke={palette[i % 3][shade]}
+                  strokeOpacity={Math.min(1, (shade / 9) ** 1.7)}
+                  strokeWidth={size * (0.32 + 0.11 * (i % 3)) * (bass ? 1.16 : 1)}
+                  strokeLinecap="round"
+                />
+              ) : null;
+            })}
+          </G>
+        </Svg>
+      </Animated.View>
+    </View>
+  );
   return (
-    <Animated.View
-      pointerEvents="none"
-      style={{
-        position: 'absolute',
-        width,
-        height,
-        left,
-        opacity,
-        mixBlendMode: 'screen',
-      }}
-    >
-      <Svg width="100%" height="100%">
-        <G>
-          {frame.paths.map((d, i) => {
-            const shade = Math.floor((i % 108) / 3),
-              tone = Math.floor(i / 108),
-              palette = frame.colors[tone],
-              bass = frame.hands?.[tone] === 1;
-            return d && palette ? (
-              <Path
-                key={i}
-                d={d}
-                fill="none"
-                stroke={palette[i % 3][shade]}
-                strokeOpacity={Math.min(1, (shade / 9) ** 1.7)}
-                strokeWidth={size * (0.32 + 0.11 * (i % 3)) * (bass ? 1.16 : 1)}
-                strokeLinecap="round"
-              />
-            ) : null;
-          })}
-        </G>
-      </Svg>
-    </Animated.View>
+    <>
+      {layer(false)}
+      {children}
+      {children && layer(true)}
+    </>
   );
 }
