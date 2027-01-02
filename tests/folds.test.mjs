@@ -72,3 +72,27 @@ test('the opening reveals existing dots smoothly from right to left', () => {
     assert.equal(coverage(0, z, 0.001), 1);
   }
 });
+
+import { strandDrift } from '../src/utils/motion.ts';
+import { crossingPhase } from '../src/utils/folds.ts';
+
+test('strands overtake each other while the score keeps flowing forward', () => {
+  const gaps = [];
+  for (let t = -24; t < 0; t += 0.02) {
+    const position = (u, z) => u * 0.145 + strandDrift(u, z, 0.35);
+    const speed = (position(t, 0.12) - position(t - 0.02, 0.12)) / 0.02;
+    assert.ok(speed > 0.05 && speed < 0.24);
+    gaps.push(position(t, 0.12) - position(t, -0.12));
+  }
+  assert.ok(Math.min(...gaps) < -0.04 && Math.max(...gaps) > 0.04);
+});
+
+test('neighboring folds exchange vertical order at a fixed angle', () => {
+  const gaps = [];
+  for (let t = -12; t < 0; t += 0.1) {
+    const y = (z) => 0.42 * z + 0.14 *
+      softFold(0, strandPhase(z) + crossingPhase(0, t, z), z, 0);
+    gaps.push(y(0.04) - y(-0.04));
+  }
+  assert.ok(Math.min(...gaps) < 0 && Math.max(...gaps) > 0);
+});

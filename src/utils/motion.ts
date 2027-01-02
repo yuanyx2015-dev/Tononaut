@@ -77,3 +77,13 @@ export function coverage(x: number, depth: number, remaining: number) {
   const u = Math.min(1, Math.max(0, 0.5 + (x - front) / 0.28));
   return u * u * (3 - 2 * u);
 }
+
+// Bounded displacement keeps strands together over long passages. Even at
+// peak relative speed the score's shared current carries them forward.
+export function strandDrift(time: number, z: number, seed: number) {
+  return (
+    0.038 * Math.sin(time * 1.32 + z * 9 + seed * 0.26) +
+    0.012 * Math.sin(time * 2.1 - z * 19 + seed * 0.4) +
+    0.004 * Math.sin(time * 3.2 + seed * 6.28)
+  );
+}

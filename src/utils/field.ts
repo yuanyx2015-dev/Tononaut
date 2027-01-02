@@ -1,7 +1,8 @@
-import { travel, coverage } from './motion';
+import { travel, coverage, strandDrift } from './motion';
 import { strandCount, type Transfer } from './strands';
 import {
   softFold,
+  crossingPhase,
   broadFold,
   fabricLimit,
   foldAmount,
@@ -210,14 +211,19 @@ export function weave(width: number, height: number, count: number) {
       const opening = Math.sin(phase * 0.71 - time * 0.13);
       for (const p of points) {
         const z = p.z;
-        const ridgeHeight = amplitude * softFold(angle, p.offset, z, breath);
+        const drift = strandDrift(time, z, p.seed / 4294967296);
+        const flow = edge * drift * (hands ? 1 : 0.42) * (1 - 0.8 * beads);
+        const px = p.x + dx + shear * z + width * flow;
+        const crossing = crossingPhase(angle, time, z);
+        const offset = p.offset + crossing;
+        const ridgeHeight = amplitude * softFold(angle, offset, z, breath);
         const mid =
           (ridgeHeight * 0.86 + crest * 0.14) * (1 - z * z) +
           z * (0.42 + bend * (hands ? 0.6 : 1)) +
           fold * z * z;
         const silk =
           Math.sin(
-            (13 + 5 * dense) * z + angle * 0.78 + Math.sin(5 * z - phase),
+            (13 + 5 * dense) * z + angle * 0.78 + crossing + Math.sin(5 * z - phase),
           ) *
             0.052 +
           Math.sin((31 + 9 * dense) * z - phase) * 0.012;
@@ -228,7 +234,7 @@ export function weave(width: number, height: number, count: number) {
         if (wide > 0) {
           // Each fold can climb, level off or descend independently.
           const ridge = broadFold(
-            angle + p.offset + 0.24 * Math.sin(phase * 0.58 + z * 5),
+            angle + offset + 0.24 * Math.sin(phase * 0.58 + z * 5),
           );
           const full = fabricLimit(
             wideHeight * ridge +
@@ -248,7 +254,7 @@ export function weave(width: number, height: number, count: number) {
           (hands && side === 1 ? 1.13 : 1) *
           ((1 - beads) * p.fall ** (1 - 0.32 * wide) +
             beads * ((1 - quiet) * p.pearl + quiet * p.fall * gleam)) *
-          coverage(x, z, entrance) *
+          coverage(x + flow, z, entrance) *
           p.glow *
           edge *
           light;
@@ -274,7 +280,7 @@ export function weave(width: number, height: number, count: number) {
             p.seed < 0x10000000 &&
             capture(
               channel,
-              p.x + dx + shear * z,
+              px,
               y,
               p.seed / 0x10000000,
               shade,
@@ -331,7 +337,7 @@ export function weave(width: number, height: number, count: number) {
         paths[bin] =
           (paths[bin] ?? '') +
           'M' +
-          (p.x + dx + shear * z).toFixed(1) +
+          px.toFixed(1) +
           ' ' +
           y.toFixed(1) +
           stipples[p.seed >>> 24];

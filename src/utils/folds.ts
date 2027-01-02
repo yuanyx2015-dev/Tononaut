@@ -39,3 +39,12 @@ export function softFold(
     0.72 * Math.sin(angle + 0.87 * offset + breath * Math.sin(z * 8))
   );
 }
+
+// Two ripples travel across depth at different rates, letting neighboring
+// folds trade places without changing the overall height of the fabric.
+export function crossingPhase(angle: number, time: number, z: number) {
+  return (
+    0.68 * Math.sin(9 * z + angle * 0.47 + time * 1.42) +
+    0.32 * Math.sin(17 * z - angle * 0.29 + time * 1.13)
+  );
+}
