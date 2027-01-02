@@ -106,15 +106,15 @@ export function Ship(props: Props) {
           )
         : 0;
       streak += (burst - streak) * ease(burst > streak ? 0.08 : 0.31);
-      surge += ((playing ? (thrust - 0.54) * 0.074 : 0) - surge) * ease(0.38);
+      surge += ((playing ? (thrust - 0.54) * 0.05 : 0) - surge) * ease(0.55);
       const x = 0.5 + 0.065 * warp + surge + 0.005 * sin(0.94 * t);
 
-      const a = x * (9 + Math.min(2, w / h) * 2.4) - clock * 2.04;
-      const fold = a + 0.34 * sin(a * 0.63 + clock * 0.37);
-      const target = span * (0.032 * sin(fold) + 0.013 * sin(t * 0.74));
-      y += (target - y) * ease(direction ? 0.34 : 0.18);
-      roll += (cos(fold) * 5 + warp * 5 - roll) * ease(0.26);
-      const buffeting = force * (sin(t * 13) + 0.53 * sin(t * 21));
+      // Sample the broad current at center. Chord attacks drive the engine
+      // without steering the nose as the ship surges forward.
+      const fold = 4.5 + Math.min(2, w / h) * 1.2 - clock * 1.24;
+      const target = span * (0.023 * sin(fold) + 0.008 * sin(t * 0.44));
+      y += (target - y) * ease(0.4);
+      roll += (cos(fold) * 2.2 + warp * 5 - roll) * ease(0.38);
       const pigment = current.current.color;
       if (pigment.c > 0.01)
         hue +=
@@ -123,11 +123,8 @@ export function Ship(props: Props) {
       set({
         color: { l: pigment.l, h: hue, c: chroma },
         x: w * x,
-        y:
-          h * 0.5 +
-          y +
-          Math.min(4, h * 0.02) * (sin(1.3 * t) + buffeting * 0.7),
-        roll: roll + 1.4 * sin(1.07 * t) + buffeting * 1.8,
+        y: h * 0.5 + y,
+        roll,
         thrust,
         streak,
         warp,
